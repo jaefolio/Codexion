@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 21:20:04 by jifoo             #+#    #+#             */
-/*   Updated: 2026/11/29 01:17:07 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/11/29 01:19:04 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,9 +46,10 @@ void    cleanup_hub(t_hub *hub, t_params *params)
     i = 0;
     if (hub->dongles)
     {
-        while (i < hub->n_mutex_initialised - 1)
+        while (i < hub->n_mutex_initialised)
             pthread_mutex_destroy(&hub->dongles[i++].mutex);
         free(hub->dongles);
+        hub->n_mutex_initialised = 0;
     }
     
     hub->coders = NULL;
