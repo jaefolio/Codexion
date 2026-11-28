@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 21:20:04 by jifoo             #+#    #+#             */
-/*   Updated: 2026/11/28 23:47:04 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/11/29 00:58:30 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@ int init_hub(t_hub *hub, t_params *params)
     hub->coders = NULL;
     hub->dongles = NULL;
     hub->params = *params;
+    hub->n_mutex_initialised = 0;
     
     hub->coders = malloc(sizeof(t_coder) * params->nb_coders);
     hub->dongles = malloc(sizeof(t_dongle) * params->nb_coders);
@@ -44,7 +45,7 @@ void    cleanup_hub(t_hub *hub, t_params *params)
 
 int init_coders(t_hub *hub, t_params *params)
 {
-    int i;
+    long i;
 
     i = 0;
     while (i < params->nb_coders)
@@ -62,13 +63,17 @@ int init_coders(t_hub *hub, t_params *params)
 
 int init_dongles(t_hub *hub, t_params *params)
 {
-    int i;
+    long i;
 
     i = 0;
     while (i < params->nb_coders)
     {
         hub->dongles[i].id = i + 1;
+        if(pthread_mutex_init(&hub->dongles[i].mutex, NULL) != 0)
+            return (1);
+        hub->n_mutex_initialised++;
         printf("dongle id: %d\n", hub->dongles[i].id);
+        printf("n_mutex_init: %d\n", hub->n_mutex_initialised);
         i++;
     }
     return (0);

@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 17:00:18 by jifoo             #+#    #+#             */
-/*   Updated: 2026/11/28 23:44:41 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/11/29 00:49:13 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,6 +53,7 @@ typedef struct s_hub
     t_params    params;
     t_coder     *coders;
     t_dongle    *dongles;
+    int         n_mutex_initialised;
 }   t_hub;
 
 /*utils*/
