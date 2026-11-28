@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 21:20:04 by jifoo             #+#    #+#             */
-/*   Updated: 2026/11/29 00:58:30 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/11/29 01:17:07 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,18 +27,30 @@ int init_hub(t_hub *hub, t_params *params)
         return (1);
     }
     init_coders(hub, params);
-    init_dongles(hub, params);
+    if (init_dongles(hub, params))
+    {
+        cleanup_hub(hub, params);
+        return (1);
+    }
     return(0);
 }
 
 void    cleanup_hub(t_hub *hub, t_params *params)
 {
+    int i;
+    
     if (!hub || !params)
         return ;
     if (hub->coders)
         free(hub->coders);
+    i = 0;
     if (hub->dongles)
+    {
+        while (i < hub->n_mutex_initialised - 1)
+            pthread_mutex_destroy(&hub->dongles[i++].mutex);
         free(hub->dongles);
+    }
+    
     hub->coders = NULL;
     hub->dongles = NULL;
 }
