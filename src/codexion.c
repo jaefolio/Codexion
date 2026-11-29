@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 17:13:54 by jifoo             #+#    #+#             */
-/*   Updated: 2026/11/29 22:53:28 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/11/29 22:58:34 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,5 +26,6 @@ int main(int argc, char **argv)
         cleanup_hub(&hub, &params);
         return (1);
     }
+    cleanup_hub(&hub, &params);
     return (0);
 }

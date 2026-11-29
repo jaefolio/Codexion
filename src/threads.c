@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:07:46 by jifoo             #+#    #+#             */
-/*   Updated: 2026/11/29 22:54:20 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/11/29 22:57:40 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,7 @@ int init_thread(t_hub *hub)
         created++;
     }
     i = 0;
-    while (i++ < created)
-        pthread_join(hub->coders[i].thread, NULL);
+    while (i < created)
+        pthread_join(hub->coders[i++].thread, NULL);
     return (created != hub->params.nb_coders);
 }
