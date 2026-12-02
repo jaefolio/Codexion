@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:07:46 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/02 16:13:00 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/02 16:59:33 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,8 @@ int init_thread(t_hub *hub)
     long    created;
     
     hub->start_time = now_ms();
+    if (hub->start_time < 0)
+        return (1);
     created = 0;
     while (created < hub->params.nb_coders)
     {

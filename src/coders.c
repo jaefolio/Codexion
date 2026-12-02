@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:49:59 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/02 16:15:16 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/02 17:34:21 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,10 +37,9 @@ int init_coders(t_hub *hub, t_params *params)
 void    *coder_routine(void *arg)
 {
     t_coder *coder;
-    long    elapsed_time;
     
     coder = (t_coder *)arg;
-    elapsed_time = now_ms() - coder->hub->start_time;
-    printf("%ld Coder %ld started\n", elapsed_time, coder->id);
+    if (log_status(coder, "started") != 0)
+        return (NULL);
     return (NULL);
 }

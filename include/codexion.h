@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 17:00:18 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/02 15:59:17 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/02 17:33:27 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,6 +61,8 @@ typedef struct s_hub
     t_dongle    *dongles;
     long         n_mutex_initialised;
     long        start_time;
+    pthread_mutex_t log_mutex;
+    int        log_mutex_initialised;
 }   t_hub;
 
 typedef struct timeval  t_timeval;
@@ -80,4 +82,6 @@ void    *coder_routine(void *arg);
 int init_thread(t_hub *hub);
 /*time*/
 long    now_ms(void);
+/*log*/
+int log_status(t_coder *coder, const char *msg);
 #endif
