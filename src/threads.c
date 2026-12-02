@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:07:46 by jifoo             #+#    #+#             */
-/*   Updated: 2026/11/29 22:57:40 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/02 16:13:00 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,9 +17,11 @@ int init_thread(t_hub *hub)
     long    i;
     long    created;
     
+    hub->start_time = now_ms();
     created = 0;
     while (created < hub->params.nb_coders)
     {
+        hub->coders[created].last_compile_start = hub->start_time;
         if (pthread_create(&hub->coders[created].thread, NULL,
             coder_routine, &hub->coders[created]) != 0)
             break ;
