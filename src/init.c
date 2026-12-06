@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   init.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
+/*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 21:20:04 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/02 17:46:33 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/06 16:44:03 by calebfoo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,10 @@ int	init_hub(t_hub *hub, t_params *params)
 	hub->params = *params;
 	hub->n_mutex_initialised = 0;
 	hub->log_mutex_initialised = 0;
+	hub->state_mutex_initialised = 0;
+	hub->stop_flag = 0;
+	hub->started = 0;
+	hub->state_changed_initialised = 0;
 	if (alloc_hub(hub, params) || init_dongles(hub, params)
 		|| pthread_mutex_init(&hub->log_mutex, NULL) != 0)
 	{
@@ -38,6 +42,18 @@ int	init_hub(t_hub *hub, t_params *params)
 		return (1);
 	}
 	hub->log_mutex_initialised = 1;
+	if (pthread_cond_init(&hub->state_changed, NULL) != 0)
+	{
+		cleanup_hub(hub, params);
+		return (1);
+	}
+	hub->state_changed_initialised = 1;
+	if (pthread_mutex_init(&hub->state_mutex, NULL) != 0)
+	{
+		cleanup_hub(hub, params);
+		return (1);
+	}
+	hub->state_mutex_initialised = 1;
 	init_coders(hub, params);
 	return (0);
 }
@@ -58,10 +74,20 @@ void    cleanup_hub(t_hub *hub, t_params *params)
         free(hub->dongles);
         hub->n_mutex_initialised = 0;
     }
-    if (hub->log_mutex_initialised == 0)
+    if (hub->log_mutex_initialised == 1)
     {
         pthread_mutex_destroy(&hub->log_mutex);
         hub->log_mutex_initialised = 0;
+    }
+	if (hub->state_mutex_initialised == 1)
+    {
+        pthread_mutex_destroy(&hub->state_mutex);
+        hub->state_mutex_initialised = 0;
+    }
+	if (hub->state_changed_initialised == 1)
+    {
+        pthread_cond_destroy(&hub->state_changed);
+        hub->state_changed_initialised = 0;
     }
     hub->coders = NULL;
     hub->dongles = NULL;

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   codexion.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
+/*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 17:00:18 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/02 17:33:27 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/06 16:36:53 by calebfoo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,6 +63,12 @@ typedef struct s_hub
     long        start_time;
     pthread_mutex_t log_mutex;
     int        log_mutex_initialised;
+    int         stop_flag;
+    pthread_mutex_t state_mutex;
+    int         state_mutex_initialised;
+    int         started;
+    pthread_cond_t  state_changed;
+    int         state_changed_initialised;
 }   t_hub;
 
 typedef struct timeval  t_timeval;
@@ -84,4 +90,7 @@ int init_thread(t_hub *hub);
 long    now_ms(void);
 /*log*/
 int log_status(t_coder *coder, const char *msg);
+/*stop*/
+int should_stop(t_hub *hub);
+void    request_stop(t_hub *hub);
 #endif
