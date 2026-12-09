@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:49:59 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/02 17:34:21 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/09 18:28:49 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,13 @@ void    *coder_routine(void *arg)
     t_coder *coder;
     
     coder = (t_coder *)arg;
+    pthread_mutex_lock(&coder->hub->state_mutex);
+    while (!(coder->hub->started) && !(coder->hub->stop_flag))
+        pthread_cond_wait(&coder->hub->state_changed, 
+            &coder->hub->state_mutex);
+    pthread_mutex_unlock(&coder->hub->state_mutex);
+    if (should_stop(coder->hub))
+        return (NULL);
     if (log_status(coder, "started") != 0)
         return (NULL);
     return (NULL);
