@@ -6,7 +6,7 @@
 /*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 17:00:18 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/06 16:36:53 by calebfoo         ###   ########.fr       */
+/*   Updated: 2026/12/20 18:39:31 by calebfoo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ typedef struct s_params
 {
     long nb_coders;
     long time_to_burnout;
-    long time_to_compute;
+    long time_to_compile;
     long time_to_debug;
     long time_to_refactor;
     long nb_compiles_required;
@@ -46,12 +46,17 @@ typedef struct s_coder
     long    right_dongle_id;
     struct  s_hub   *hub;
     pthread_t   thread;
+    long    first_dongle;
+    long    second_dongle;
 }   t_coder;
 
 typedef struct s_dongle
 {
     long             id;
-    pthread_mutex_t mutex;   
+    pthread_mutex_t mutex;
+    pthread_cond_t  cond;
+    int             held;
+    long            available_at;
 }   t_dongle;
 
 typedef struct s_hub
@@ -69,9 +74,11 @@ typedef struct s_hub
     int         started;
     pthread_cond_t  state_changed;
     int         state_changed_initialised;
+    long        n_cond_initialised;
 }   t_hub;
 
 typedef struct timeval  t_timeval;
+typedef struct timespec t_timespec;
 
 /*utils*/
 int raise_error(char *str);
@@ -88,9 +95,13 @@ void    *coder_routine(void *arg);
 int init_thread(t_hub *hub);
 /*time*/
 long    now_ms(void);
+void    deadline_in_ms(t_timespec *ts, long ms);
 /*log*/
 int log_status(t_coder *coder, const char *msg);
 /*stop*/
 int should_stop(t_hub *hub);
 void    request_stop(t_hub *hub);
+/*dongles*/
+int     take_dongle(t_coder *coder, t_dongle *dongle);
+void    release_dongle(t_hub *hub, t_dongle *dongle);
 #endif

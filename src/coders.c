@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   coders.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
+/*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:49:59 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/09 18:28:49 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/20 18:45:25 by calebfoo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,20 +24,44 @@ int init_coders(t_hub *hub, t_params *params)
         hub->coders[i].last_compile_start = 0;
         hub->coders[i].left_dongle_id = i;
         hub->coders[i].right_dongle_id = (i + 1) % params -> nb_coders;
+        if (hub->coders[i].left_dongle_id < hub->coders[i].right_dongle_id)
+        {
+            hub->coders[i].first_dongle = hub->coders[i].left_dongle_id;
+            hub->coders[i].second_dongle = hub->coders[i].right_dongle_id;
+        }
+        else
+        {
+           hub->coders[i].first_dongle = hub->coders[i].right_dongle_id;
+           hub->coders[i].second_dongle = hub->coders[i].left_dongle_id;
+        }
         hub->coders[i].hub = hub;
-        printf("coder id: %ld\n", hub->coders[i].id);
-        printf("n compiles: %ld\n", hub->coders[i].n_compiles);
-        printf("last compile start: %ld\n", hub->coders[i].last_compile_start);
-        printf("left dongle id: %ld\n", hub->coders[i].left_dongle_id);
-        printf("right dongle id: %ld\n", hub->coders[i].right_dongle_id);
         i++;
     }
     return (0);
 }
+static int  take_both(t_coder *coder, long first, long second)
+{
+    t_dongle    *dongles;
+
+    dongles = coder->hub->dongles;
+    if (take_dongle(coder, &dongles[first]) != 0)
+        return (1);
+    if (take_dongle(coder, &dongles[second]) != 0)
+    {
+        release_dongle(coder->hub, &dongles[first]);
+        return (1);
+    }
+    return (0);
+}
+static void release_both(t_coder *coder, long first, long second)
+{
+    release_dongle(coder->hub, &coder->hub->dongles[second]);
+    release_dongle(coder->hub, &coder->hub->dongles[first]);
+}
 void    *coder_routine(void *arg)
 {
     t_coder *coder;
-    
+
     coder = (t_coder *)arg;
     pthread_mutex_lock(&coder->hub->state_mutex);
     while (!(coder->hub->started) && !(coder->hub->stop_flag))
@@ -46,7 +70,20 @@ void    *coder_routine(void *arg)
     pthread_mutex_unlock(&coder->hub->state_mutex);
     if (should_stop(coder->hub))
         return (NULL);
-    if (log_status(coder, "started") != 0)
-        return (NULL);
+    while (!should_stop(coder->hub))
+    {
+        if (take_both(coder, coder->first_dongle, coder->second_dongle) != 0)
+            break ;
+        coder->last_compile_start = now_ms();
+        log_status(coder, "is compiling");
+        usleep(coder->hub->params.time_to_compile * 1000);
+        coder->n_compiles++;
+        release_both(coder, coder->first_dongle, coder->second_dongle);
+        log_status(coder, "is debugging");
+        usleep(coder->hub->params.time_to_debug * 1000);
+        log_status(coder, "is refactoring");
+        usleep(coder->hub->params.time_to_refactor * 1000);
+    }
     return (NULL);
 }
+
