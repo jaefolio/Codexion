@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   time.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
+/*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 15:44:41 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/20 17:32:26 by calebfoo         ###   ########.fr       */
+/*   Updated: 2026/12/21 18:31:45 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,4 +32,13 @@ void    deadline_in_ms(t_timespec *ts, long ms)
         ts->tv_sec++;
         ts->tv_nsec -= 1000000000;
     }
+}
+
+void    precise_sleep(t_hub *hub, long ms)
+{
+    long    start;
+    
+    start = now_ms();
+    while (!should_stop(hub) && now_ms() - start < ms)
+        usleep(500);
 }

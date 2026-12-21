@@ -6,7 +6,7 @@
 /*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 21:20:04 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/21 15:51:32 by calebfoo         ###   ########.fr       */
+/*   Updated: 2026/12/21 16:07:23 by calebfoo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,6 +36,7 @@ int	init_hub(t_hub *hub, t_params *params)
 	hub->stop_flag = 0;
 	hub->started = 0;
 	hub->state_changed_initialised = 0;
+	hub->n_compile_initialised = 0;
 	if (alloc_hub(hub, params) || init_dongles(hub, params)
 		|| pthread_mutex_init(&hub->log_mutex, NULL) != 0)
 	{
@@ -55,7 +56,11 @@ int	init_hub(t_hub *hub, t_params *params)
 		return (1);
 	}
 	hub->state_mutex_initialised = 1;
-	init_coders(hub, params);
+	if (init_coders(hub, params))
+	{
+		cleanup_hub(hub, params);
+		return (1);
+	}
 	return (0);
 }
 

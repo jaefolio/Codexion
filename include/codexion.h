@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   codexion.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
+/*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 17:00:18 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/21 15:45:08 by calebfoo         ###   ########.fr       */
+/*   Updated: 2026/12/21 18:31:26 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,6 +77,7 @@ typedef struct s_hub
     int         state_changed_initialised;
     long        n_cond_initialised;
     long        n_compile_initialised;
+    pthread_t   monitor;
 }   t_hub;
 
 typedef struct timeval  t_timeval;
@@ -98,6 +99,7 @@ int init_thread(t_hub *hub);
 /*time*/
 long    now_ms(void);
 void    deadline_in_ms(t_timespec *ts, long ms);
+void    precise_sleep(t_hub *hub, long ms);
 /*log*/
 int log_status(t_coder *coder, const char *msg);
 /*stop*/
@@ -106,4 +108,6 @@ void    request_stop(t_hub *hub);
 /*dongles*/
 int     take_dongle(t_coder *coder, t_dongle *dongle);
 void    release_dongle(t_hub *hub, t_dongle *dongle);
+/*monitor*/
+void    *monitor_routine(void *arg);
 #endif

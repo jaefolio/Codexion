@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   threads.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
+/*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:07:46 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/09 19:05:10 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/21 18:25:12 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@ int init_thread(t_hub *hub)
     long    i;
     long    created;
     int     status;
+    int     monitor_created;
     
     created = 0;
     while (created < hub->params.nb_coders)
@@ -27,7 +28,9 @@ int init_thread(t_hub *hub)
         created++;
     }
     i = 0;
-    status = (created != hub->params.nb_coders);
+    status = (created != hub->params.nb_coders 
+        || pthread_create(&hub->monitor, NULL, monitor_routine, hub));
+    monitor_created = (status == 0);
     if (status == 0)
     {
         hub->start_time = now_ms();
@@ -51,5 +54,7 @@ int init_thread(t_hub *hub)
     i = 0;
     while (i < created)
         pthread_join(hub->coders[i++].thread, NULL);
+    if (monitor_created)
+        pthread_join(hub->monitor, NULL);
     return (status);
 }

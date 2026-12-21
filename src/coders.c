@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   coders.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
+/*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:49:59 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/21 15:54:40 by calebfoo         ###   ########.fr       */
+/*   Updated: 2026/12/21 18:34:47 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,15 +79,17 @@ void    *coder_routine(void *arg)
             break ;
         pthread_mutex_lock(&coder->compile_mutex);
         coder->last_compile_start = now_ms();
+        pthread_mutex_unlock(&coder->compile_mutex);
         log_status(coder, "is compiling");
-        usleep(coder->hub->params.time_to_compile * 1000);
+        precise_sleep(coder->hub, coder->hub->params.time_to_compile);
+        pthread_mutex_lock(&coder->compile_mutex);
         coder->n_compiles++;
         pthread_mutex_unlock(&coder->compile_mutex);
         release_both(coder, coder->first_dongle, coder->second_dongle);
         log_status(coder, "is debugging");
-        usleep(coder->hub->params.time_to_debug * 1000);
+        precise_sleep(coder->hub, coder->hub->params.time_to_debug);
         log_status(coder, "is refactoring");
-        usleep(coder->hub->params.time_to_refactor * 1000);
+        precise_sleep(coder->hub, coder->hub->params.time_to_refactor);
     }
     return (NULL);
 }
