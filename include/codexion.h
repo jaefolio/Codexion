@@ -6,7 +6,7 @@
 /*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 17:00:18 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/20 18:39:31 by calebfoo         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:45:08 by calebfoo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,7 @@ typedef struct s_coder
     pthread_t   thread;
     long    first_dongle;
     long    second_dongle;
+    pthread_mutex_t compile_mutex;
 }   t_coder;
 
 typedef struct s_dongle
@@ -75,6 +76,7 @@ typedef struct s_hub
     pthread_cond_t  state_changed;
     int         state_changed_initialised;
     long        n_cond_initialised;
+    long        n_compile_initialised;
 }   t_hub;
 
 typedef struct timeval  t_timeval;

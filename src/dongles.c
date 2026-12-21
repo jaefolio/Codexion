@@ -6,7 +6,7 @@
 /*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:49:48 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/20 18:46:23 by calebfoo         ###   ########.fr       */
+/*   Updated: 2026/12/21 14:53:30 by calebfoo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,9 @@ int init_dongles(t_hub *hub, t_params *params)
         if(pthread_mutex_init(&hub->dongles[i].mutex, NULL) != 0)
             return (1);
         hub->n_mutex_initialised++;
+        if(pthread_cond_init(&hub->dongles[i].cond, NULL) != 0)
+            return (1);
+        hub->n_cond_initialised++;
         i++;
     }
     return (0);

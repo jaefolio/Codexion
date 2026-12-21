@@ -6,7 +6,7 @@
 /*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 21:20:04 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/20 18:49:30 by calebfoo         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:51:32 by calebfoo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,16 +66,24 @@ void    cleanup_hub(t_hub *hub, t_params *params)
     if (!hub || !params)
         return ;
     if (hub->coders)
-        free(hub->coders);
-    i = 0;
+	{
+		i = 0;
+		while (i < hub->n_compile_initialised)
+			pthread_mutex_destroy(&hub->coders[i++].compile_mutex);
+		free(hub->coders);
+		hub->n_compile_initialised = 0;
+	}
     if (hub->dongles)
     {
+		i = 0;
         while (i < hub->n_mutex_initialised)
             pthread_mutex_destroy(&hub->dongles[i++].mutex);
+		i = 0;	
 		while (i < hub->n_cond_initialised)
 			pthread_cond_destroy(&hub->dongles[i++].cond);
         free(hub->dongles);
         hub->n_mutex_initialised = 0;
+		hub->n_cond_initialised = 0;
     }
     if (hub->log_mutex_initialised == 1)
     {

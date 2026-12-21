@@ -6,7 +6,7 @@
 /*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:49:59 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/20 18:45:25 by calebfoo         ###   ########.fr       */
+/*   Updated: 2026/12/21 15:54:40 by calebfoo         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,6 +35,9 @@ int init_coders(t_hub *hub, t_params *params)
            hub->coders[i].second_dongle = hub->coders[i].left_dongle_id;
         }
         hub->coders[i].hub = hub;
+        if(pthread_mutex_init(&hub->coders[i].compile_mutex, NULL) != 0)
+            return (1);
+        hub->n_compile_initialised++;
         i++;
     }
     return (0);
@@ -74,10 +77,12 @@ void    *coder_routine(void *arg)
     {
         if (take_both(coder, coder->first_dongle, coder->second_dongle) != 0)
             break ;
+        pthread_mutex_lock(&coder->compile_mutex);
         coder->last_compile_start = now_ms();
         log_status(coder, "is compiling");
         usleep(coder->hub->params.time_to_compile * 1000);
         coder->n_compiles++;
+        pthread_mutex_unlock(&coder->compile_mutex);
         release_both(coder, coder->first_dongle, coder->second_dongle);
         log_status(coder, "is debugging");
         usleep(coder->hub->params.time_to_debug * 1000);
