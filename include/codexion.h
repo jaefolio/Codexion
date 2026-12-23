@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 17:00:18 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/23 14:49:02 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/23 17:26:15 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,6 +83,20 @@ typedef struct s_hub
 typedef struct timeval  t_timeval;
 typedef struct timespec t_timespec;
 
+typedef struct s_request
+{
+    long    coder_id;
+    long    deadline;
+    long    ticket;
+}   t_request;
+
+typedef struct s_heap
+{
+    t_request   *data;
+    long        size;
+    long        capacity;
+}   t_heap;
+
 /*utils*/
 int raise_error(char *str);
 long    ft_atol(char *str);
@@ -110,4 +124,10 @@ int     take_dongles(t_coder *coder);
 void    release_dongle(t_hub *hub, t_dongle *dongle);
 /*monitor*/
 void    *monitor_routine(void *arg);
+/*heap*/
+int heap_init(t_heap *h, long capacity);
+void heap_free(t_heap *h);
+int heap_push(t_heap *h, t_request r, int is_edf);
+int heap_pop(t_heap *h, int is_edf);
+t_request   heap_peek(t_heap *h);
 #endif
