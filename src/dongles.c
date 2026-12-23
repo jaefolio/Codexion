@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:49:48 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/23 14:52:23 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/23 15:20:01 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,6 +59,12 @@ int take_dongles(t_coder *coder)
         pthread_mutex_unlock(&first->mutex);
         return (1);
     }
+    first->held = 1;
+    second->held = 1;
+    pthread_mutex_unlock(&second->mutex);
+    pthread_mutex_unlock(&first->mutex);
+    log_status(coder, "has taken a dongle");
+    log_status(coder, "has taken a dongle");
     return (0);
 }
 
