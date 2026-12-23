@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:49:59 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/23 14:48:45 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/23 18:47:39 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,6 +59,14 @@ void    *coder_routine(void *arg)
     pthread_mutex_unlock(&coder->hub->state_mutex);
     if (should_stop(coder->hub))
         return (NULL);
+    if (coder->id % 2 == 0)
+        precise_sleep(coder->hub, 1);
+    if (coder->hub->params.nb_coders == 1)
+    {
+        log_status(coder, "has taken a dongle");
+        precise_sleep(coder->hub, coder->hub->params.time_to_burnout);
+        return (NULL);
+    }
     while (!should_stop(coder->hub))
     {
         if (take_dongles(coder) != 0)
