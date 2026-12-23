@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   init.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
+/*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 21:20:04 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/21 16:07:23 by calebfoo         ###   ########.fr       */
+/*   Updated: 2026/12/23 18:02:13 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,7 @@ static int	alloc_hub(t_hub *hub, t_params *params)
 	hub->dongles = malloc(sizeof(t_dongle) * params->nb_coders);
 	if (!hub->coders || !hub->dongles)
 		return (1);
+	memset(hub->dongles, 0 , sizeof(t_dongle) * params->nb_coders);
 	return (0);
 }
 
@@ -37,6 +38,8 @@ int	init_hub(t_hub *hub, t_params *params)
 	hub->started = 0;
 	hub->state_changed_initialised = 0;
 	hub->n_compile_initialised = 0;
+	hub->is_edf = (strcmp(params->scheduler, "edf") == 0);
+	hub->next_ticket = 0;
 	if (alloc_hub(hub, params) || init_dongles(hub, params)
 		|| pthread_mutex_init(&hub->log_mutex, NULL) != 0)
 	{
@@ -86,6 +89,9 @@ void    cleanup_hub(t_hub *hub, t_params *params)
 		i = 0;	
 		while (i < hub->n_cond_initialised)
 			pthread_cond_destroy(&hub->dongles[i++].cond);
+		i = 0;
+		while (i < hub->params.nb_coders)
+			heap_free(&hub->dongles[i++].queue);
         free(hub->dongles);
         hub->n_mutex_initialised = 0;
 		hub->n_cond_initialised = 0;

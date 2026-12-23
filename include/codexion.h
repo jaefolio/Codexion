@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 17:00:18 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/23 17:26:15 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/23 18:24:13 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,19 @@
 #include <limits.h>
 #include <stdint.h>
 
+typedef struct s_request
+{
+    long    coder_id;
+    long    deadline;
+    long    ticket;
+}   t_request;
+
+typedef struct s_heap
+{
+    t_request   *data;
+    long        size;
+    long        capacity;
+}   t_heap;
 
 typedef struct s_params
 {
@@ -58,6 +71,7 @@ typedef struct s_dongle
     pthread_cond_t  cond;
     int             held;
     long            available_at;
+    t_heap          queue;
 }   t_dongle;
 
 typedef struct s_hub
@@ -78,24 +92,12 @@ typedef struct s_hub
     long        n_cond_initialised;
     long        n_compile_initialised;
     pthread_t   monitor;
+    int         is_edf;
+    long        next_ticket;
 }   t_hub;
 
 typedef struct timeval  t_timeval;
 typedef struct timespec t_timespec;
-
-typedef struct s_request
-{
-    long    coder_id;
-    long    deadline;
-    long    ticket;
-}   t_request;
-
-typedef struct s_heap
-{
-    t_request   *data;
-    long        size;
-    long        capacity;
-}   t_heap;
 
 /*utils*/
 int raise_error(char *str);

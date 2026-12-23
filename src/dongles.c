@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:49:48 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/23 15:20:01 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/23 18:20:27 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,8 @@ int init_dongles(t_hub *hub, t_params *params)
         hub->dongles[i].id = i + 1;
         hub->dongles[i].available_at = 0;
         hub->dongles[i].held = 0;
+        if (heap_init(&hub->dongles[i].queue, 2) != 0)
+            return (1);
         if(pthread_mutex_init(&hub->dongles[i].mutex, NULL) != 0)
             return (1);
         hub->n_mutex_initialised++;
@@ -36,17 +38,49 @@ int init_dongles(t_hub *hub, t_params *params)
     }
     return (0);
 }
+static long take_ticket(t_hub *hub)
+{
+    long    ticket;
+
+    pthread_mutex_lock(&hub->state_mutex);
+    ticket = hub->next_ticket;
+    hub->next_ticket++;
+    pthread_mutex_unlock(&hub->state_mutex);
+    return (ticket);
+}
+static t_request make_request(t_coder *coder)
+{
+    t_request   req;
+
+    req.coder_id = coder->id;
+    req.ticket = take_ticket(coder->hub);
+    pthread_mutex_lock(&coder->compile_mutex);
+    req.deadline = coder->last_compile_start
+        + coder->hub->params.time_to_burnout;
+    pthread_mutex_unlock(&coder->compile_mutex);
+    return (req);
+}
+static int  my_turn(t_coder *coder, t_dongle *first, t_dongle *second)
+{
+    return (dongle_ready(first) && dongle_ready(second)
+        && heap_peek(&first->queue).coder_id == coder->id
+        && heap_peek(&second->queue).coder_id == coder->id);
+}
 int take_dongles(t_coder *coder)
 {
     t_timespec  ts;
     t_dongle    *first;
     t_dongle    *second;
+    t_request   req;
 
+    req = make_request(coder);
     first = &coder->hub->dongles[coder->first_dongle];
     second = &coder->hub->dongles[coder->second_dongle];
     pthread_mutex_lock(&first->mutex);
     pthread_mutex_lock(&second->mutex);
-    while(!should_stop(coder->hub) && !(dongle_ready(first) && dongle_ready(second)))
+    heap_push(&first->queue, req, coder->hub->is_edf);
+    heap_push(&second->queue, req, coder->hub->is_edf);
+    while(!should_stop(coder->hub) && !my_turn(coder, first, second))
     {
         pthread_mutex_unlock(&second->mutex);
         deadline_in_ms(&ts, 1);
@@ -59,6 +93,8 @@ int take_dongles(t_coder *coder)
         pthread_mutex_unlock(&first->mutex);
         return (1);
     }
+    heap_pop(&first->queue, coder->hub->is_edf);
+    heap_pop(&second->queue, coder->hub->is_edf);
     first->held = 1;
     second->held = 1;
     pthread_mutex_unlock(&second->mutex);

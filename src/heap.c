@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/23 16:15:18 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/23 17:25:01 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/23 17:44:14 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -96,10 +96,11 @@ static void sift_down(t_heap *h, long i, int is_edf)
 int heap_pop(t_heap *h, int is_edf)
 {
     if (h->size == 0)
-        return ;
+        return (1);
     h->data[0] = h->data[h->size - 1];
     h->size--;
     sift_down(h, 0, is_edf);
+    return (0);
 }
 t_request   heap_peek(t_heap *h)
 {
