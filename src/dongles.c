@@ -3,15 +3,19 @@
 /*                                                        :::      ::::::::   */
 /*   dongles.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
+/*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:49:48 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/21 14:53:30 by calebfoo         ###   ########.fr       */
+/*   Updated: 2026/12/23 14:52:23 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
+static int  dongle_ready(t_dongle *dongle)
+{
+    return (dongle->held == 0 && now_ms() >= dongle->available_at);
+}
 int init_dongles(t_hub *hub, t_params *params)
 {
     long i;
@@ -32,28 +36,32 @@ int init_dongles(t_hub *hub, t_params *params)
     }
     return (0);
 }
-
-int     take_dongle(t_coder *coder, t_dongle *dongle)
+int take_dongles(t_coder *coder)
 {
     t_timespec  ts;
-    
-    pthread_mutex_lock(&dongle->mutex);
-    while(!should_stop(coder->hub) && (dongle->held == 1 || now_ms() < dongle->available_at))
+    t_dongle    *first;
+    t_dongle    *second;
+
+    first = &coder->hub->dongles[coder->first_dongle];
+    second = &coder->hub->dongles[coder->second_dongle];
+    pthread_mutex_lock(&first->mutex);
+    pthread_mutex_lock(&second->mutex);
+    while(!should_stop(coder->hub) && !(dongle_ready(first) && dongle_ready(second)))
     {
+        pthread_mutex_unlock(&second->mutex);
         deadline_in_ms(&ts, 1);
-        pthread_cond_timedwait(&dongle->cond, &dongle->mutex, &ts);
+        pthread_cond_timedwait(&first->cond, &first->mutex, &ts);
+        pthread_mutex_lock(&second->mutex);
     }
     if(should_stop(coder->hub))
     {
-        pthread_mutex_unlock(&dongle->mutex);
+        pthread_mutex_unlock(&second->mutex);
+        pthread_mutex_unlock(&first->mutex);
         return (1);
     }
-    dongle->held = 1;
-    pthread_mutex_unlock(&dongle->mutex);
-    log_status(coder, "has taken a dongle");
     return (0);
-    
 }
+
 void    release_dongle(t_hub *hub, t_dongle *dongle)
 {
     pthread_mutex_lock(&dongle->mutex);

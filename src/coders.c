@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/29 22:49:59 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/21 18:34:47 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/23 14:48:45 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,20 +42,6 @@ int init_coders(t_hub *hub, t_params *params)
     }
     return (0);
 }
-static int  take_both(t_coder *coder, long first, long second)
-{
-    t_dongle    *dongles;
-
-    dongles = coder->hub->dongles;
-    if (take_dongle(coder, &dongles[first]) != 0)
-        return (1);
-    if (take_dongle(coder, &dongles[second]) != 0)
-    {
-        release_dongle(coder->hub, &dongles[first]);
-        return (1);
-    }
-    return (0);
-}
 static void release_both(t_coder *coder, long first, long second)
 {
     release_dongle(coder->hub, &coder->hub->dongles[second]);
@@ -75,7 +61,7 @@ void    *coder_routine(void *arg)
         return (NULL);
     while (!should_stop(coder->hub))
     {
-        if (take_both(coder, coder->first_dongle, coder->second_dongle) != 0)
+        if (take_dongles(coder) != 0)
             break ;
         pthread_mutex_lock(&coder->compile_mutex);
         coder->last_compile_start = now_ms();

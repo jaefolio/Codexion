@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 17:00:18 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/21 18:31:26 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/23 14:49:02 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -106,7 +106,7 @@ int log_status(t_coder *coder, const char *msg);
 int should_stop(t_hub *hub);
 void    request_stop(t_hub *hub);
 /*dongles*/
-int     take_dongle(t_coder *coder, t_dongle *dongle);
+int     take_dongles(t_coder *coder);
 void    release_dongle(t_hub *hub, t_dongle *dongle);
 /*monitor*/
 void    *monitor_routine(void *arg);
