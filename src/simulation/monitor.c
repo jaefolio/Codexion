@@ -13,9 +13,11 @@
 #include "codexion.h"
 
 /*
-** Body of the original inner "for each coder" loop, unchanged.
-** Returns 1 if coder i burned out (stop requested and message printed).
-** Sets *all_done to 0 if coder i has not compiled enough times yet.
+** check_coder: reads coder i's last_compile_start and n_compiles under
+** its compile_mutex (a snapshot), then decides with the copies.
+** Burnout: stops the simulation and prints "burned out" while holding
+** log_mutex, so no other log line can appear after it. Returns 1.
+** Otherwise sets *all_done to 0 if this coder still needs compiles.
 */
 static int	check_coder(t_hub *hub, long i, int *all_done)
 {
@@ -43,8 +45,9 @@ static int	check_coder(t_hub *hub, long i, int *all_done)
 }
 
 /*
-** One pass of the original outer loop (everything except usleep).
-** Returns 1 when the monitor must stop (burnout or everyone done).
+** monitor_round: checks every coder once.
+** Returns 1 if the monitor must stop: a burnout, or every coder has
+** compiled at least nb_compiles_required times.
 */
 static int	monitor_round(t_hub *hub)
 {
@@ -121,6 +124,11 @@ void    *monitor_routine(void *arg)
 }
 */
 
+/*
+** monitor_routine: the monitor thread. Waits at the start gate, then
+** runs a round every 0.5 ms (well inside the 10 ms burnout limit)
+** until it stops the simulation.
+*/
 void	*monitor_routine(void *arg)
 {
 	t_hub	*hub;

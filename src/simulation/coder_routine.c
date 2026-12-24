@@ -12,6 +12,10 @@
 
 #include "codexion.h"
 
+/*
+** release_both: puts both dongles back on the table (each one starts
+** its cooldown and wakes the coders waiting for it).
+*/
 static void	release_both(t_coder *coder, long first, long second)
 {
 	release_dongle(coder->hub, &coder->hub->dongles[second]);
@@ -19,7 +23,9 @@ static void	release_both(t_coder *coder, long first, long second)
 }
 
 /*
-** The "nb_coders == 1" block of the original coder_routine, unchanged.
+** lone_coder: the 1-coder case. There is only one dongle and compiling
+** needs two, so the coder can never compile: it takes its dongle,
+** then waits until the monitor declares the burnout.
 */
 static void	*lone_coder(t_coder *coder)
 {
@@ -29,7 +35,9 @@ static void	*lone_coder(t_coder *coder)
 }
 
 /*
-** First half of the original loop body: compile, then release.
+** compile_phase: records the compile start (burnout is measured from
+** here, under compile_mutex because the monitor reads it), compiles,
+** counts the compile, then releases both dongles.
 */
 static void	compile_phase(t_coder *coder)
 {
@@ -45,7 +53,7 @@ static void	compile_phase(t_coder *coder)
 }
 
 /*
-** Second half of the original loop body: debug, then refactor.
+** rest_phase: debugging then refactoring, without any dongle.
 */
 static void	rest_phase(t_coder *coder)
 {
@@ -100,6 +108,13 @@ void    *coder_routine(void *arg)
 }
 */
 
+/*
+** coder_routine: the life of one coder thread.
+** Waits at the start gate. Even coders wait 1 ms so odd coders take
+** their tickets first: the first round alternates, so no waiting
+** chains form. Then it loops: take both dongles -> compile ->
+** debug -> refactor, until the simulation stops.
+*/
 void	*coder_routine(void *arg)
 {
 	t_coder	*coder;

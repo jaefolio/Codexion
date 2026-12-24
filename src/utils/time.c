@@ -12,6 +12,9 @@
 
 #include "codexion.h"
 
+/*
+** now_ms: current time in milliseconds (gettimeofday). -1 on error.
+*/
 long	now_ms(void)
 {
 	t_timeval	tv;
@@ -21,6 +24,11 @@ long	now_ms(void)
 	return ((tv.tv_sec * 1000L) + (tv.tv_usec / 1000L));
 }
 
+/*
+** deadline_in_ms: fills ts with the ABSOLUTE time "now + ms", the
+** format pthread_cond_timedwait expects. Carries nanoseconds over
+** into seconds.
+*/
 void	deadline_in_ms(t_timespec *ts, long ms)
 {
 	t_timeval	tv;
@@ -35,6 +43,10 @@ void	deadline_in_ms(t_timespec *ts, long ms)
 	}
 }
 
+/*
+** precise_sleep: sleeps `ms` milliseconds in 0.5 ms steps, waking up
+** early if the simulation stops. More accurate than one long usleep.
+*/
 void	precise_sleep(t_hub *hub, long ms)
 {
 	long	start;

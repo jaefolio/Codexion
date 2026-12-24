@@ -13,8 +13,11 @@
 #include "codexion.h"
 
 /*
-** The "while (!should_stop && !my_turn)" loop of the original
-** take_dongles, unchanged. Called and returns with both mutexes locked.
+** wait_my_turn: sleeps until my_turn is true or the simulation stops.
+** Before sleeping it unlocks the second dongle's mutex; timedwait
+** unlocks the first one, so a neighbour can always release a dongle.
+** The 1 ms timeout catches cooldowns ending and the stop flag.
+** Called and returns with both mutexes locked.
 */
 static void	wait_my_turn(t_coder *coder, t_dongle *first, t_dongle *second)
 {
@@ -30,8 +33,8 @@ static void	wait_my_turn(t_coder *coder, t_dongle *first, t_dongle *second)
 }
 
 /*
-** The success path at the end of the original take_dongles, unchanged:
-** leave both queues, mark both dongles held, unlock, log twice.
+** grab_dongles: the coder won. It leaves both queues (pop), marks both
+** dongles as held, unlocks both mutexes, logs twice. Returns 0.
 */
 static int	grab_dongles(t_coder *coder, t_dongle *first, t_dongle *second)
 {
@@ -88,6 +91,12 @@ int take_dongles(t_coder *coder)
 }
 */
 
+/*
+** take_dongles: takes BOTH dongles or none (never holds one while
+** waiting for the other: no hold-and-wait). Locks the mutexes in index
+** order, joins both queues with the same request, waits for its turn.
+** Returns 0 when both are taken, 1 if the simulation stopped.
+*/
 int	take_dongles(t_coder *coder)
 {
 	t_dongle	*first;
@@ -111,6 +120,10 @@ int	take_dongles(t_coder *coder)
 	return (grab_dongles(coder, first, second));
 }
 
+/*
+** release_dongle: puts a dongle back: not held, unusable until
+** now + dongle_cooldown, and wakes the coders waiting on its cond.
+*/
 void	release_dongle(t_hub *hub, t_dongle *dongle)
 {
 	pthread_mutex_lock(&dongle->mutex);

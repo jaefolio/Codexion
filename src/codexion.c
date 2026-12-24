@@ -12,6 +12,12 @@
 
 #include "codexion.h"
 
+/*
+** main: entry point.
+** Checks there are exactly 8 arguments, parses and initialises the hub,
+** runs the whole simulation, then frees everything.
+** Returns 0 on success, 1 on any error.
+*/
 int	main(int argc, char **argv)
 {
 	t_params	params;

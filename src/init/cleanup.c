@@ -13,7 +13,8 @@
 #include "codexion.h"
 
 /*
-** The "if (hub->coders)" block of the original cleanup_hub, unchanged.
+** destroy_coders: destroys the compile_mutexes that were created
+** (n_compile_initialised), then frees the coders array.
 */
 static void	destroy_coders(t_hub *hub)
 {
@@ -30,7 +31,9 @@ static void	destroy_coders(t_hub *hub)
 }
 
 /*
-** The "if (hub->dongles)" block of the original cleanup_hub, unchanged.
+** destroy_dongles: destroys the dongle mutexes and conds that were
+** created (their counters), frees every waiting queue, then frees the
+** dongles array. Queues never allocated are NULL, and free(NULL) is safe.
 */
 static void	destroy_dongles(t_hub *hub)
 {
@@ -54,7 +57,8 @@ static void	destroy_dongles(t_hub *hub)
 }
 
 /*
-** The three log/state mutex and cond blocks of the original cleanup_hub.
+** destroy_hub_locks: destroys log_mutex, state_mutex and state_changed,
+** each only if its "initialised" flag says it exists.
 */
 static void	destroy_hub_locks(t_hub *hub)
 {
@@ -127,6 +131,10 @@ void    cleanup_hub(t_hub *hub, t_params *params)
 }
 */
 
+/*
+** cleanup_hub: frees and destroys everything the hub owns.
+** Safe to call after a partial init and safe to call twice.
+*/
 void	cleanup_hub(t_hub *hub, t_params *params)
 {
 	if (!hub || !params)

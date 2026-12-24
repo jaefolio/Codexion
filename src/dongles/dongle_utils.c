@@ -13,15 +13,19 @@
 #include "codexion.h"
 
 /*
-** These four helpers were "static" in dongles.c. They are now shared
-** (prototypes in codexion.h) because take_dongles.c uses them.
-** Their bodies are unchanged.
+** dongle_ready: 1 if the dongle is on the table (not held) and its
+** cooldown has finished. The caller must hold the dongle's mutex.
 */
 int	dongle_ready(t_dongle *dongle)
 {
 	return (dongle->held == 0 && now_ms() >= dongle->available_at);
 }
 
+/*
+** take_ticket: hands out a unique, increasing arrival number
+** (under state_mutex, so two coders never get the same one).
+** fifo serves the lowest ticket first; edf uses it to break ties.
+*/
 long	take_ticket(t_hub *hub)
 {
 	long	ticket;
@@ -33,6 +37,10 @@ long	take_ticket(t_hub *hub)
 	return (ticket);
 }
 
+/*
+** make_request: builds this coder's waiting-list entry: its id, its
+** ticket, and its deadline = last_compile_start + time_to_burnout.
+*/
 t_request	make_request(t_coder *coder)
 {
 	t_request	req;
@@ -46,6 +54,10 @@ t_request	make_request(t_coder *coder)
 	return (req);
 }
 
+/*
+** my_turn: 1 if both dongles are ready AND this coder is at the front
+** of both dongles' queues. The caller must hold both mutexes.
+*/
 int	my_turn(t_coder *coder, t_dongle *first, t_dongle *second)
 {
 	return (dongle_ready(first) && dongle_ready(second)

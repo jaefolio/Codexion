@@ -12,6 +12,9 @@
 
 #include "codexion.h"
 
+/*
+** should_stop: reads the shared stop flag under state_mutex.
+*/
 int	should_stop(t_hub *hub)
 {
 	int	stop;
@@ -22,6 +25,10 @@ int	should_stop(t_hub *hub)
 	return (stop);
 }
 
+/*
+** request_stop: sets the stop flag under state_mutex and wakes any
+** thread still waiting at the start gate.
+*/
 void	request_stop(t_hub *hub)
 {
 	pthread_mutex_lock(&hub->state_mutex);
@@ -31,9 +38,9 @@ void	request_stop(t_hub *hub)
 }
 
 /*
-** Start gate shared by coder_routine and monitor_routine.
-** It is the exact block both routines had at their top, moved here
-** so that each routine stays under 25 lines.
+** wait_for_start: the start gate. Blocks until the main thread opens
+** it (started = 1) or the simulation is stopped.
+** Used by every coder thread and by the monitor.
 */
 void	wait_for_start(t_hub *hub)
 {

@@ -13,8 +13,9 @@
 #include "codexion.h"
 
 /*
-** The coder pthread_create loop of the original init_thread, unchanged.
-** Returns how many coder threads were created.
+** create_coders: starts one thread per coder (coder_routine).
+** Stops at the first pthread_create failure.
+** Returns how many coder threads were actually created.
 */
 static long	create_coders(t_hub *hub)
 {
@@ -32,8 +33,10 @@ static long	create_coders(t_hub *hub)
 }
 
 /*
-** The "if (status == 0)" block of the original init_thread, unchanged.
-** Returns the new status: 1 if now_ms() failed, 0 once the gate is open.
+** start_simulation: records start_time, sets every coder's
+** last_compile_start to it, then opens the start gate (started = 1 +
+** broadcast) so all threads begin at the same instant.
+** Returns 1 (and requests stop) if the clock fails, else 0.
 */
 static int	start_simulation(t_hub *hub)
 {
@@ -56,7 +59,8 @@ static int	start_simulation(t_hub *hub)
 }
 
 /*
-** The join loops at the end of the original init_thread, unchanged.
+** join_threads: waits for every created coder thread to finish, then
+** for the monitor if it was created.
 */
 static void	join_threads(t_hub *hub, long created, int monitor_created)
 {
@@ -120,6 +124,12 @@ int init_thread(t_hub *hub)
 }
 */
 
+/*
+** init_thread: runs the simulation.
+** Creates the coders, then the monitor (only if all coders exist),
+** opens the gate, or requests stop if something failed.
+** Joins every thread before returning. Returns 0 on success, 1 on error.
+*/
 int	init_thread(t_hub *hub)
 {
 	long	created;

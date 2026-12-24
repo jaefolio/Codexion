@@ -13,12 +13,9 @@
 #include "codexion.h"
 
 /*
-** These four helpers were "static" in heap.c. They are now shared
-** (prototypes in codexion.h) because heap.c uses them and a .c file
-** may hold at most 5 functions. Their bodies are unchanged.
-**
-** comes_before: edf -> most urgent deadline first;
-** fifo, or an edf tie -> lowest ticket (earliest arrival) first.
+** comes_before: the ordering rule. 1 if request a must be served
+** before b. edf: earlier deadline first. fifo, or an edf tie: lower
+** ticket (earlier arrival) first, so the order is always deterministic.
 */
 int	comes_before(t_request a, t_request b, int is_edf)
 {
@@ -27,6 +24,9 @@ int	comes_before(t_request a, t_request b, int is_edf)
 	return (a.ticket < b.ticket);
 }
 
+/*
+** swap_req: swaps two requests inside the heap array.
+*/
 void	swap_req(t_request *a, t_request *b)
 {
 	t_request	tmp;
@@ -36,6 +36,10 @@ void	swap_req(t_request *a, t_request *b)
 	*b = tmp;
 }
 
+/*
+** sift_up: moves the item at index i up while it comes before its
+** parent ((i - 1) / 2). Used after a push.
+*/
 void	sift_up(t_heap *h, long i, int is_edf)
 {
 	long	parent;
@@ -50,6 +54,11 @@ void	sift_up(t_heap *h, long i, int is_edf)
 	}
 }
 
+/*
+** sift_down: moves the item at index i down, swapping with its
+** smaller child (2i + 1 or 2i + 2) while that child comes before it.
+** Used after a pop.
+*/
 void	sift_down(t_heap *h, long i, int is_edf)
 {
 	long	left;
