@@ -13,7 +13,9 @@
 #include "codexion.h"
 
 /*
-** The if/else from the original init_coders, unchanged.
+** set_dongle_order: first_dongle = lower index, second = higher index.
+** Every coder locks dongle mutexes in this global order, so two
+** neighbours can never each hold one mutex and wait for the other.
 */
 static void	set_dongle_order(t_coder *coder)
 {
@@ -64,6 +66,12 @@ int init_coders(t_hub *hub, t_params *params)
 }
 */
 
+/*
+** init_coders: gives coder i its id (1..N), its left dongle (i) and
+** right dongle ((i + 1) % N), its lock order, a pointer back to the hub,
+** and its compile_mutex (counted for cleanup).
+** Returns 1 if a mutex cannot be created.
+*/
 int	init_coders(t_hub *hub, t_params *params)
 {
 	long	i;

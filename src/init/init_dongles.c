@@ -12,6 +12,12 @@
 
 #include "codexion.h"
 
+/*
+** init_dongles: for each dongle: on the table (held = 0), usable now
+** (available_at = 0), a waiting queue of 2 (only 2 coders share it),
+** its mutex and its cond var (both counted for cleanup).
+** Returns 1 on any failure.
+*/
 int	init_dongles(t_hub *hub, t_params *params)
 {
 	long	i;

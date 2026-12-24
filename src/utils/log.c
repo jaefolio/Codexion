@@ -12,6 +12,12 @@
 
 #include "codexion.h"
 
+/*
+** log_status: prints "timestamp id message" under log_mutex so lines
+** never mix. Prints nothing once the simulation has stopped, so
+** "burned out" stays the last line. The timestamp is ms since start.
+** Returns 1 if the clock fails.
+*/
 int	log_status(t_coder *coder, const char *msg)
 {
 	long	now;

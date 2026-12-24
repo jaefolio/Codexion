@@ -12,6 +12,12 @@
 
 #include "codexion.h"
 
+/*
+** validate_input: rejects bad arguments.
+** Every value must be > 0, except dongle_cooldown which may be 0.
+** The scheduler must be exactly "fifo" or "edf".
+** Prints the error and returns 1 if something is invalid, else 0.
+*/
 int	validate_input(t_params *params)
 {
 	if (params->nb_coders <= 0)
@@ -34,6 +40,11 @@ int	validate_input(t_params *params)
 	return (0);
 }
 
+/*
+** parse_input: turns argv into numbers (ft_atol) stored in params,
+** validates them, then builds the hub with init_hub.
+** Returns 0 if everything is ready, 1 on error.
+*/
 int	parse_input(t_hub *hub, t_params *params, char **args)
 {
 	params->nb_coders = ft_atol(args[0]);

@@ -12,12 +12,19 @@
 
 #include "codexion.h"
 
+/*
+** raise_error: prints "[ERROR] message" to stderr and returns 1.
+*/
 int	raise_error(char *str)
 {
 	fprintf(stderr, "[ERROR] %s\n", str);
 	return (1);
 }
 
+/*
+** is_num: returns value if every character of str is a digit,
+** else -1. A sign or a space makes the whole input invalid.
+*/
 static long	is_num(long value, char *str)
 {
 	while (*str)
@@ -29,6 +36,10 @@ static long	is_num(long value, char *str)
 	return (value);
 }
 
+/*
+** ft_atol: converts str to a long. Returns -1 on overflow, and -1
+** (through is_num) if str contains anything other than digits.
+*/
 long	ft_atol(char *str)
 {
 	int		i;

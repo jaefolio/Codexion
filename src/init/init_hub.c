@@ -12,6 +12,13 @@
 
 #include "codexion.h"
 
+/*
+** alloc_hub: mallocs the coders array and the dongles array (one of
+** each per coder), after checking the size cannot overflow.
+** Zeroes the dongles so every queue.data starts as NULL: cleanup can
+** then free all queues safely even after a partial init.
+** Returns 1 if an allocation fails.
+*/
 static int	alloc_hub(t_hub *hub, t_params *params)
 {
 	if ((size_t)params->nb_coders > SIZE_MAX / sizeof(t_coder)
@@ -26,7 +33,9 @@ static int	alloc_hub(t_hub *hub, t_params *params)
 }
 
 /*
-** First part of the original init_hub: the field assignments, unchanged.
+** init_fields: sets every hub field to a safe starting value BEFORE
+** anything can fail, so cleanup_hub always knows what exists.
+** Also decides the scheduler once (is_edf) and resets the ticket counter.
 */
 static void	init_fields(t_hub *hub, t_params *params)
 {
@@ -46,7 +55,8 @@ static void	init_fields(t_hub *hub, t_params *params)
 }
 
 /*
-** Replaces each original "{ cleanup_hub(hub, params); return (1); }" block.
+** init_fail: frees whatever was created so far and returns 1.
+** Used by init_hub for every failure path.
 */
 static int	init_fail(t_hub *hub, t_params *params)
 {
@@ -100,6 +110,12 @@ int	init_hub(t_hub *hub, t_params *params)
 }
 */
 
+/*
+** init_hub: builds the whole shared state, step by step:
+** arrays, dongles, log mutex, start-gate cond, state mutex, coders.
+** Each "initialised" flag is set right after its step succeeds.
+** On any failure, everything created so far is cleaned up.
+*/
 int	init_hub(t_hub *hub, t_params *params)
 {
 	init_fields(hub, params);
