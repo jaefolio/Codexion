@@ -1,52 +1,63 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   coders.c                                           :+:      :+:    :+:   */
+/*   coder_routine.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/29 22:49:59 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/23 18:47:39 by jifoo            ###   ########.fr       */
+/*   Created: 2026/12/24 06:47:06 by jifoo             #+#    #+#             */
+/*   Updated: 2026/12/24 06:47:06 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
 
-int init_coders(t_hub *hub, t_params *params)
+static void	release_both(t_coder *coder, long first, long second)
 {
-    long i;
+	release_dongle(coder->hub, &coder->hub->dongles[second]);
+	release_dongle(coder->hub, &coder->hub->dongles[first]);
+}
 
-    i = 0;
-    while (i < params->nb_coders)
-    {
-        hub->coders[i].id = i + 1;
-        hub->coders[i].n_compiles = 0;
-        hub->coders[i].last_compile_start = 0;
-        hub->coders[i].left_dongle_id = i;
-        hub->coders[i].right_dongle_id = (i + 1) % params -> nb_coders;
-        if (hub->coders[i].left_dongle_id < hub->coders[i].right_dongle_id)
-        {
-            hub->coders[i].first_dongle = hub->coders[i].left_dongle_id;
-            hub->coders[i].second_dongle = hub->coders[i].right_dongle_id;
-        }
-        else
-        {
-           hub->coders[i].first_dongle = hub->coders[i].right_dongle_id;
-           hub->coders[i].second_dongle = hub->coders[i].left_dongle_id;
-        }
-        hub->coders[i].hub = hub;
-        if(pthread_mutex_init(&hub->coders[i].compile_mutex, NULL) != 0)
-            return (1);
-        hub->n_compile_initialised++;
-        i++;
-    }
-    return (0);
-}
-static void release_both(t_coder *coder, long first, long second)
+/*
+** The "nb_coders == 1" block of the original coder_routine, unchanged.
+*/
+static void	*lone_coder(t_coder *coder)
 {
-    release_dongle(coder->hub, &coder->hub->dongles[second]);
-    release_dongle(coder->hub, &coder->hub->dongles[first]);
+	log_status(coder, "has taken a dongle");
+	precise_sleep(coder->hub, coder->hub->params.time_to_burnout);
+	return (NULL);
 }
+
+/*
+** First half of the original loop body: compile, then release.
+*/
+static void	compile_phase(t_coder *coder)
+{
+	pthread_mutex_lock(&coder->compile_mutex);
+	coder->last_compile_start = now_ms();
+	pthread_mutex_unlock(&coder->compile_mutex);
+	log_status(coder, "is compiling");
+	precise_sleep(coder->hub, coder->hub->params.time_to_compile);
+	pthread_mutex_lock(&coder->compile_mutex);
+	coder->n_compiles++;
+	pthread_mutex_unlock(&coder->compile_mutex);
+	release_both(coder, coder->first_dongle, coder->second_dongle);
+}
+
+/*
+** Second half of the original loop body: debug, then refactor.
+*/
+static void	rest_phase(t_coder *coder)
+{
+	log_status(coder, "is debugging");
+	precise_sleep(coder->hub, coder->hub->params.time_to_debug);
+	log_status(coder, "is refactoring");
+	precise_sleep(coder->hub, coder->hub->params.time_to_refactor);
+}
+
+/*
+** Original coder_routine (before the Norm refactor), kept for reference:
+**
 void    *coder_routine(void *arg)
 {
     t_coder *coder;
@@ -87,4 +98,26 @@ void    *coder_routine(void *arg)
     }
     return (NULL);
 }
+*/
 
+void	*coder_routine(void *arg)
+{
+	t_coder	*coder;
+
+	coder = (t_coder *)arg;
+	wait_for_start(coder->hub);
+	if (should_stop(coder->hub))
+		return (NULL);
+	if (coder->id % 2 == 0)
+		precise_sleep(coder->hub, 1);
+	if (coder->hub->params.nb_coders == 1)
+		return (lone_coder(coder));
+	while (!should_stop(coder->hub))
+	{
+		if (take_dongles(coder) != 0)
+			break ;
+		compile_phase(coder);
+		rest_phase(coder);
+	}
+	return (NULL);
+}
