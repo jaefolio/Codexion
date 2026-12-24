@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   utils.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: jifoo <jifoo@student.42.fr>                +#+  +:+       +#+        */
+/*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 17:13:06 by jifoo             #+#    #+#             */
-/*   Updated: 2026/11/28 18:29:17 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/24 14:38:31 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 
 int raise_error(char *str)
 {
-    printf("[ERROR] %s\n", str);
+    fprintf("[ERROR] %s\n", str);
     return (1);
 }
 
@@ -38,7 +38,7 @@ long    ft_atol(char *str)
     i = 0;
     sign = 1;
     res = 0;
-    while (str[i] == ' ' && (str[i] >= 9 && str[i] <= 13))
+    while (str[i] == ' ' || (str[i] >= 9 && str[i] <= 13))
         i++;
     if (str[i] == '-' || str[i] == '+')
     {
