@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/24 06:47:06 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/24 06:47:06 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/27 14:49:26 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,6 +49,7 @@ static void	compile_phase(t_coder *coder)
 	pthread_mutex_lock(&coder->compile_mutex);
 	coder->n_compiles++;
 	pthread_mutex_unlock(&coder->compile_mutex);
+    log_status(coder, "is debugging");
 	release_both(coder, coder->first_dongle, coder->second_dongle);
 }
 
@@ -57,7 +58,6 @@ static void	compile_phase(t_coder *coder)
 */
 static void	rest_phase(t_coder *coder)
 {
-	log_status(coder, "is debugging");
 	precise_sleep(coder->hub, coder->hub->params.time_to_debug);
 	log_status(coder, "is refactoring");
 	precise_sleep(coder->hub, coder->hub->params.time_to_refactor);
