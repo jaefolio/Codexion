@@ -13,6 +13,14 @@ goes longer than `time_to_burnout` without starting a new compile burns out,
 which ends the simulation. It also ends once every coder has compiled the
 required number of times.
 
+The goal is to share the dongles fairly and safely, so that nobody burns out
+when the timings make that possible. Three rules make this harder:
+
+- **Cooldown:** a released dongle cannot be used again straight away.
+- **Fair turns:** `fifo` serves whoever asked first; `edf` (earliest deadline
+  first) serves whoever is closest to burning out.
+- **Fast detection:** a burnout must be reported within 10 ms.
+
 ## Instructions
 
 ### Build
