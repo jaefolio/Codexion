@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 17:00:18 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/23 18:24:13 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/29 15:21:09 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -137,6 +137,7 @@ long			now_ms(void);
 void			deadline_in_ms(t_timespec *ts, long ms);
 void			precise_sleep(t_hub *hub, long ms);
 int				log_status(t_coder *coder, const char *msg);
+void			log_compile(t_coder *coder);
 int				should_stop(t_hub *hub);
 void			request_stop(t_hub *hub);
 void			wait_for_start(t_hub *hub);

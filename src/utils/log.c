@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   log.c                                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: calebfoo <calebfoo@student.42.fr>          +#+  +:+       +#+        */
+/*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 17:20:59 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/21 15:56:09 by calebfoo         ###   ########.fr       */
+/*   Updated: 2026/12/29 15:21:44 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,4 +35,24 @@ int	log_status(t_coder *coder, const char *msg)
 		printf("%ld %ld %s\n", elapsed, coder->id, msg);
 	pthread_mutex_unlock(&coder->hub->log_mutex);
 	return (0);
+}
+
+/*
+** log_compile: prints the two "has taken a dongle" lines and
+** "is compiling" under a single log_mutex lock, so no other coder's
+** line can appear between them.
+*/
+void	log_compile(t_coder *coder)
+{
+	long	now;
+
+	pthread_mutex_lock(&coder->hub->log_mutex);
+	now = now_ms() - coder->hub->start_time;
+	if (!should_stop(coder->hub))
+	{
+		printf("%ld %ld has taken a dongle\n", now, coder->id);
+		printf("%ld %ld has taken a dongle\n", now, coder->id);
+		printf("%ld %ld is compiling\n", now, coder->id);
+	}
+	pthread_mutex_unlock(&coder->hub->log_mutex);
 }

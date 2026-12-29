@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/24 06:47:06 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/27 14:54:36 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/29 15:19:47 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ static void	compile_phase(t_coder *coder)
 	pthread_mutex_lock(&coder->compile_mutex);
 	coder->last_compile_start = now_ms();
 	pthread_mutex_unlock(&coder->compile_mutex);
-	log_status(coder, "is compiling");
+	log_compile(coder);
 	precise_sleep(coder->hub, coder->hub->params.time_to_compile);
 	pthread_mutex_lock(&coder->compile_mutex);
 	coder->n_compiles++;

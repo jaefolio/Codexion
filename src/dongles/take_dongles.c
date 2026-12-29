@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/24 06:47:06 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/24 06:47:06 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/29 15:10:59 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,7 +34,8 @@ static void	wait_my_turn(t_coder *coder, t_dongle *first, t_dongle *second)
 
 /*
 ** grab_dongles: the coder won. It leaves both queues (pop), marks both
-** dongles as held, unlocks both mutexes, logs twice. Returns 0.
+** dongles as held, then unlocks both mutexes. Returns 0.
+** The "has taken a dongle" lines are printed by log_compile.
 */
 static int	grab_dongles(t_coder *coder, t_dongle *first, t_dongle *second)
 {
@@ -44,8 +45,6 @@ static int	grab_dongles(t_coder *coder, t_dongle *first, t_dongle *second)
 	second->held = 1;
 	pthread_mutex_unlock(&second->mutex);
 	pthread_mutex_unlock(&first->mutex);
-	log_status(coder, "has taken a dongle");
-	log_status(coder, "has taken a dongle");
 	return (0);
 }
 

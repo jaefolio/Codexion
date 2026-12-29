@@ -6,7 +6,7 @@
 /*   By: jifoo <jifoo@student.42kl.edu.my>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/28 17:13:06 by jifoo             #+#    #+#             */
-/*   Updated: 2026/12/24 14:38:31 by jifoo            ###   ########.fr       */
+/*   Updated: 2026/12/29 15:20:19 by jifoo            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,8 @@ int	raise_error(char *str)
 */
 static long	is_num(long value, char *str)
 {
+	if (!*str)
+		return (-1);
 	while (*str)
 	{
 		if (!(*str >= '0' && *str <= '9'))
